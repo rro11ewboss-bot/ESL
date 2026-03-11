@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ESL - 직원 전용</title>
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00ff00;
+  font-family:monospace;
+  overflow:hidden;
+  text-align:center;
+}
+button,input{
+  background:black;
+  color:#00ff00;
+  border:1px solid #00ff00;
+  padding:10px;
+  margin:5px;
+}
+#errorScreen{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  font-size:12px;
+  line-height:12px;
+  overflow:hidden;
+}
+.rain{
+  position:absolute;
+  color:#00ff00;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-100px)}
+  100%{transform:translateY(100vh)}
+}
+#O{
+  position:absolute;
+  font-size:40px;
+  left:50%;
+  top:-50px;
+  transform:translateX(-50%);
+  color:white;
+  cursor:pointer;
+}
+#timer{
+  font-size:50px;
+  margin-top:40vh;
+}
+.glitch{
+  animation:glitch 0.1s infinite;
+}
+@keyframes glitch{
+  0%{transform:translate(1px,0)}
+  50%{transform:translate(-1px,0)}
+  100%{transform:translate(1px,0)}
+}
+.mail{
+  border-bottom:1px solid #00ff00;
+  padding:10px;
+  cursor:pointer;
+  text-align:left;
+}
+.mail:hover{
+  background:#002211;
+}
+#crack{
+  font-size:30px;
+  cursor:pointer;
+}
+#entity{
+  position:absolute;
+  bottom:-800px;
+  width:100%;
+  white-space:pre;
+  font-size:8px;
+  line-height:8px;
+  color:red;
+}
+@keyframes shake{
+  0%{transform:translate(1px,1px);}
+  25%{transform:translate(-1px,1px);}
+  50%{transform:translate(1px,-1px);}
+  75%{transform:translate(-1px,-1px);}
+  100%{transform:translate(0,0);}
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script>
+let crack=0;
+let errorInterval;
+let antivirusInstalled=false;
+let helperInstalled=false;
+
+function start(){
+document.getElementById("game").innerHTML=`
+<h2>ESL - 직원 전용</h2>
+<input id="pass" placeholder="비밀번호 입력">
+<br>
+<button onclick="check()">접속</button>
+<br><br>
+<button onclick="help()">도움말</button>
+<p id="msg"></p>
+`;
+}
+
+function check(){
+let p=document.getElementById("pass").value;
+if(p==="0411"){
+document.getElementById("game").innerHTML=`
+<h2>{어서오세요 Rollts}</h2>
+<div id="crack" onclick="breakCheck()">점검중</div>
+`;
+}else{
+document.getElementById("msg").innerText="접근 거부됨";
+}
+}
+
+function help(){
+errorScreen();
+setTimeout(rainScreen,20000);
+}
+
+function errorScreen(){
+document.body.innerHTML="<div id='errorScreen'></div>";
+let screen=document.getElementById("errorScreen");
+let colors=["#00ff00","#00ff22","#00ff44","#ff4400","#ff0000"];
+let sec=0;
+errorInterval=setInterval(()=>{
+sec+=1;
+let e=document.createElement("div");
+e.innerText="ERROR ERROR ERROR ERROR ERROR";
+screen.appendChild(e);
+screen.scrollTop=screen.scrollHeight;
+screen.style.color=colors[Math.floor(sec/5)%colors.length];
+},50); // 빠르게 계속 에러 발생
+}
+
+function rainScreen(){
+document.body.innerHTML="<div id='rainScreen'></div>";
+let rainContainer=document.getElementById("rainScreen");
+for(let i=0;i<80;i++){
+let r=document.createElement("div");
+r.className="rain";
+r.innerText="|";
+r.style.left=Math.random()*100+"%";
+r.style.animationDuration=(Math.random()+0.5)+"s";
+rainContainer.appendChild(r);
+}
+setTimeout(dropO,10000);
+}
+
+function dropO(){
+let o=document.createElement("div");
+o.id="O";
+o.innerText="O";
+document.body.appendChild(o);
+let y=-50;
+let fall=setInterval(()=>{
+y+=5;
+o.style.top=y+"px";
+if(y>window.innerHeight-100){
+clearInterval(fall);
+o.onclick=message;
+}
+},30);
+}
+
+function message(){
+document.body.innerHTML="<h2>그들은 자신들을 위해 진실을 감췄다</h2>";
+setTimeout(errorScreen2,15000);
+}
+
+function errorScreen2(){
+document.body.innerHTML="<div id='errorScreen'></div>";
+let screen=document.getElementById("errorScreen");
+let sec=0;
+errorInterval=setInterval(()=>{
+sec+=1;
+let e=document.createElement("div");
+e.innerText="SYSTEM ERROR DATA LOST MEMORY FAIL";
+screen.appendChild(e);
+screen.scrollTop=screen.scrollHeight;
+screen.style.color=sec%2==0?"#00ff00":"#ff0000";
+},50); // 빠르게 계속 에러 발생
+setTimeout(timer,20000);
+}
+
+function timer(){
+document.body.innerHTML="<div id='timer'>60.00</div>";
+let total=60000;
+let start=Date.now();
+let t=setInterval(()=>{
+let now=Date.now();
+let left=total-(now-start);
+if(left<=0){
+clearInterval(t);
+document.getElementById("timer").innerHTML="<span class='glitch'>0.00</span>";
+document.body.innerHTML+="<br><button onclick='codeView()'>비밀번호 확인</button>";
+return;
+}
+let s=Math.floor(left/1000);
+let ms=Math.floor((left%1000)/10);
+if(ms<10) ms="0"+ms;
+document.getElementById("timer").innerText=s+"."+ms;
+},10);
+}
+
+function codeView(){
+document.body.innerHTML="<h1 id='code' class='glitch'>0411</h1>";
+setInterval(()=>{
+let t=document.getElementById("code");
+let chars=["0","4","1","1","#","@","%","Ω"];
+let txt="";
+for(let i=0;i<4;i++){
+if(Math.random()<0.2){txt+=chars[Math.floor(Math.random()*chars.length)];}
+else txt+="0411"[i];
+}
+t.innerText=txt;
+},80);
+}
+
+function breakCheck(){
+crack++;
+let texts=["점검중","점Ω검중","점Ω검#중","점Ω#검중","#점Ω검중","점Ω검중##","점Ω검중@","점Ω검@중","점Ω검중Ω"];
+document.getElementById("crack").innerText=texts[Math.min(crack-1,texts.length-1)];
+if(crack>=10){
+document.getElementById("crack").innerText="";
+let container=document.getElementById("game");
+container.innerHTML="<button onclick='email()'>이메일</button>";
+}
+}
+
+function email(){
+document.getElementById("game").innerHTML=`
+<h2>이메일</h2>
+<div class="mail" onclick="read('회의 일정 변경','오늘 3시 회의가 5시로 변경되었습니다.')">회의 일정 변경</div>
+<div class="mail" onclick="read('서버 로그','서버 접속 기록 확인 필요')">서버 로그</div>
+<div class="mail" onclick="read('급여 시스템','이번 달 급여 지급 완료')">급여 시스템</div>
+<div class="mail" onclick="read('보안 업데이트','방화벽 패치 적용')">보안 업데이트</div>
+<div class="mail" onclick="readAntivirus('저희의 특별한 안티 바이러스를 배포 합니다','안티 바이러스 프로그램을 설치하시겠습니까?<br><button onclick=installAV()>설치</button>')">저희의 특별한 안티 바이러스를 배포 합니다</div>
+<div class="mail" onclick="read('출장 보고','출장 결과 보고')">출장 보고</div>
+<div class="mail" onclick="read('긴급 공지','오늘 오후 5시 전 직원 회의')">긴급 공지</div>
+<div class="mail" onclick="read('이봐 자네 이것좀 보게','⠄⠄⠄⠄⣠⣴⣿⣿⣿⣷⣦⡠⣴⣶⣶⣶⣦⡀⠄⠄<br>⠄⠄⠄⣴⣿⣿⣫⣭⣭⣭⣭⣥⢹⣟⣛⣛⣛⣃⣀⠄<br>⠄⣠⢸⣿⣿⣿⣿⢯⡓⢻⠿⠿⠷⡜⣯⠭⢽⠿⠯⠽<br>⣼⣿⣾⣿⣿⣿⣥⣝⠂⠐⠈⢸⠿⢆⠱⠯⠄⠈⠸⣛<br>⣿⣿⣿⣿⣿⣿⣿⣶⣶⣭⡭⢟⣲⣶⡿⠿⠿⠿⠿⠋<br>⣿⣿⣿⣿⣿⢟⣛⠿⢿⣷⣾⣿⣿⣿⣿⣿⣿⣿⣷⡄<br>⣿⣿⣿⣿⣷⡹⣭⣛⠳⠶⠬⠭⢭⣝⣛⣛⣛⣫⣭⡥<br>⠿⣿⣿⣿⣿⣿⣦⣭⣛⣛⡛⠳⠶⠶⠶⣶⣶⣶⠶⠄<br>이것을 보게 페페라네')">이봐 자네 이것좀 보게</div>
+<div class="mail" onclick="readHelper('내가 도우미를 만들어 봤어','이거 프로토타입인데 좀 써봐줄래?<br><button onclick=installHelper()>설치</button>')">내가 도우미를 만들어 봤어</div>
+<br><button onclick="spam()">스팸 메일함</button>
+`;
+}
+
+function read(title,content){
+document.getElementById("game").innerHTML=`
+<h3>${title}</h3>
+<p>${content}</p>
+<button onclick='email()'>뒤로</button>
+`;
+}
+
+function readAntivirus(title,content){
+document.getElementById("game").innerHTML=`
+<h3>${title}</h3>
+<p>${content}</p>
+<button onclick='email()'>뒤로</button>
+`;
+}
+
+function installAV(){
+antivirusInstalled=true;
+alert("설치 완료되었습니다.");
+email();
+}
+
+// --- 도우미 설치 및 반응 ---
+function readHelper(title,content){
+document.getElementById("game").innerHTML=`
+<h3>${title}</h3>
+<p>${content}</p>
+<button onclick='email()'>뒤로</button>
+`;
+}
+
+function installHelper(){
+helperInstalled=true;
+let bot=document.createElement("div");
+bot.id="helperBot";
+bot.style.position="fixed";
+bot.style.bottom="10px";
+bot.style.right="10px";
+bot.style.fontSize="20px";
+bot.style.cursor="pointer";
+bot.innerText="☚⍢⃝☚";
+document.body.appendChild(bot);
+bot.onclick=chatPrompt;
+alert("도우미 설치 완료!");
+}
+
+function chatPrompt(){
+let question=prompt("질문 있나요?");
+if(!question) return;
+question=question.trim();
+let answer="";
+if(question==="0411") answer="그게 뭐죠? 암호인가요? 정말 대충 지었네요...";
+else if(question.toLowerCase()==="rollts") answer="절 만드신 분의 남자친구로 알고 있습니다";
+else if(question==="넌 누구니?") answer="그냥 평범한 응답 프로그램입니다 허나 프로토타입이라서 아는게 없습니다...";
+else answer="잘 모릅니다 죄송합니다";
+alert(answer);
+}
+
+function spam(){
+document.getElementById("game").innerHTML=`
+<h2>스팸 메일</h2>
+<div class="mail" onclick="dangerAV()">0411 - T 상태 보고 필요</div>
+<br>
+<button onclick="email()">뒤로</button>
+`;
+}
+
+function dangerAV(){
+if(!antivirusInstalled){
+read("0411 - T 상태 보고 필요","메일 내용을 볼 수 없습니다.");
+return;
+}
+document.body.style.background="black";
+let particle=document.createElement("div");
+particle.style.position="fixed";
+particle.style.width="100%";
+particle.style.height="100%";
+particle.style.top=0; particle.style.left=0;
+particle.style.pointerEvents="none";
+particle.style.background="radial-gradient(circle, #00ff00 2px, transparent 2px)";
+particle.style.animation="shake 0.1s infinite";
+document.body.appendChild(particle);
+
+let container=document.createElement("div");
+container.id="entity";
+container.style.color="#00ff00";
+container.style.fontSize="8px";
+container.style.whiteSpace="pre";
+container.style.position="absolute";
+container.style.bottom="-800px";
+
+let text="";
+for(let i=0;i<200;i++){
+for(let j=0;j<120;j++){text+="E";}
+text+="\n";
+}
+container.innerText=text;
+document.body.appendChild(container);
+
+let y=-800;
+let rise=setInterval(()=>{
+y+=5;
+container.style.bottom=y+"px";
+container.style.transform=`translateX(${Math.sin(y/10)*5}px)`;
+if(y>100){
+clearInterval(rise);
+explodeEntityAV(container,particle);
+}
+},16);
+}
+
+function explodeEntityAV(container,particle){
+let op=1;
+let explode=setInterval(()=>{
+op-=0.05;
+container.style.opacity=op;
+particle.style.opacity=op;
+if(op<=0){
+clearInterval(explode);
+container.remove();
+particle.remove();
+read("0411 - T 상태 보고 필요",
+"현재 0411 - T의 상태가 매우 불안정하며 곧 탈출을 감행할거같다. 모든 시스템은 경계 상태에 있으며, 통제 불능 가능성이 매우 높습니다. 추가 관찰과 안전 조치가 필요합니다. 상태가 더욱 악화되면 예기치 못한 탈출과 데이터 손실이 발생할 수 있습니다. 즉시 보고 체계를 점검하고 모든 접근 권한을 제한하십시오. 상황 모니터링을 계속 유지해야 합니다."
+);
+}
+},50);
+}
+
+start();
+</script>
+</body>
+</html>

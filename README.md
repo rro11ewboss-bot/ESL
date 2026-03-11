@@ -1,2 +1,0 @@
-# ESL
-Employee-only site
